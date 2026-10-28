@@ -125,3 +125,12 @@ relation = decide_choice("判斷關聯性", options=["支持", "矛盾", "無關
    - Windows 終端機若直接以命令列組合非 ASCII JSON，易受終端 code page 截斷。請優先使用 `call_model.py` 或由 Python 透過 UTF-8 傳遞請求。
    - `call_model.py` 的 CLI 會把 stdout／stderr 改為 UTF-8，避免 cp950 終端機印出簡體字、日文或 emoji 時發生 `UnicodeEncodeError`。以模組匯入時不會改動呼叫端的輸出設定。
 
+
+## 集中紀錄（P1，2026-10-28）
+
+伺服器前面有一層記錄代理。每次呼叫都要帶上 task，之後才能按 task 統計和回填標準答案：
+
+- CLI：`--task sb-related-v1 --prompt-version v1`；也可以用環境變數 `LLM_TASK`、`LLM_PROMPT_VERSION`、`LLM_CLIENT`。
+- Python：先 `set_log_context(task=..., prompt_version=...)`，呼叫後用 `last_request_id()` 取得這筆紀錄的 id。
+- 回填：`submit_feedback(request_id, gold, gold_source="human|claude|rule|outcome")`，或 CLI `--feedback <id> --gold <答案> --gold-source claude`。
+- 沒帶 task 的呼叫照常服務，但紀錄會記成 `unknown`，事後無法統計。

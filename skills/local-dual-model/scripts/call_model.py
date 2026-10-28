@@ -10,6 +10,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import warnings
 
@@ -47,14 +48,51 @@ def get_api_key() -> str:
     )
 
 
+# P1 central logging: the Mac logging proxy reads these headers. Requests without
+# them are still served (task logged as "unknown").
+_LOG_CONTEXT: dict[str, str] = {
+    "task": os.environ.get("LLM_TASK", ""),
+    "prompt_version": os.environ.get("LLM_PROMPT_VERSION", ""),
+    "client": os.environ.get("LLM_CLIENT", ""),
+}
+_LAST_REQUEST_ID: str | None = None
+
+
+def set_log_context(task: str | None = None, prompt_version: str | None = None, client: str | None = None) -> None:
+    """Sets default X-LLM-Task / X-LLM-Prompt-Version / X-LLM-Client for later calls."""
+    for k, v in (("task", task), ("prompt_version", prompt_version), ("client", client)):
+        if v is not None:
+            _LOG_CONTEXT[k] = v
+
+
+def last_request_id() -> str | None:
+    """X-LLM-Request-Id of the most recent call (use with submit_feedback)."""
+    return _LAST_REQUEST_ID
+
+
+def _default_client() -> str:
+    import platform
+    import socket
+
+    return f"call_model/{platform.system().lower()}/{socket.gethostname()}"
+
+
 def make_request(endpoint: str, data: dict | None = None, timeout: float = 60.0) -> dict:
-    """Performs HTTP request with Authorization header."""
+    """Performs HTTP request with Authorization and logging-context headers."""
+    global _LAST_REQUEST_ID
     url = f"{DEFAULT_HOST}{endpoint}"
     key = get_api_key()
     headers = {
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json; charset=utf-8",
+        "X-LLM-Client": _LOG_CONTEXT["client"] or _default_client(),
     }
+    if _LOG_CONTEXT["task"]:
+        headers["X-LLM-Task"] = _LOG_CONTEXT["task"]
+    if _LOG_CONTEXT["prompt_version"]:
+        headers["X-LLM-Prompt-Version"] = _LOG_CONTEXT["prompt_version"]
+    # Header values must be latin-1; percent-encode anything else.
+    headers = {k: urllib.parse.quote(v, safe=" /:._-=") for k, v in headers.items()}
 
     if data is not None:
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -64,12 +102,26 @@ def make_request(endpoint: str, data: dict | None = None, timeout: float = 60.0)
 
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            _LAST_REQUEST_ID = resp.headers.get("X-LLM-Request-Id")
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         err_msg = e.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"HTTP {e.code} Error: {err_msg}") from e
     except Exception as e:
         raise RuntimeError(f"連線至 {url} 失敗: {e}") from e
+
+
+def submit_feedback(request_id: str, gold, gold_source: str = "human", note: str | None = None) -> dict:
+    """Backfills the gold answer for a logged request via the proxy's /v1/feedback.
+
+    gold_source: rule / human / claude / outcome.
+    """
+    if gold_source not in {"rule", "human", "claude", "outcome"}:
+        raise ValueError("gold_source 必須是 rule / human / claude / outcome")
+    payload = {"request_id": request_id, "gold": gold, "gold_source": gold_source}
+    if note:
+        payload["note"] = note
+    return make_request("/v1/feedback", data=payload, timeout=STATUS_TIMEOUT)
 
 
 def get_status() -> dict:
@@ -209,9 +261,27 @@ def main():
     parser.add_argument("--max-tokens", type=int, default=1024, help="--chat 最大輸出 token 數 (預設 1024)")
     parser.add_argument("--temperature", type=float, default=0.7, help="--chat 取樣溫度 (預設 0.7)")
     parser.add_argument("--model", type=str, default=None, help="覆寫模型 ID 或別名 (預設 --chat 用 gemma4-26b-a4b，判定用 clef)")
+    parser.add_argument("--task", type=str, default=None, help="集中紀錄用 X-LLM-Task，例如 sb-related-v1 (或環境變數 LLM_TASK)")
+    parser.add_argument("--prompt-version", type=str, default=None, help="集中紀錄用 X-LLM-Prompt-Version (或 LLM_PROMPT_VERSION)")
+    parser.add_argument("--client", type=str, default=None, help="集中紀錄用 X-LLM-Client (或 LLM_CLIENT；預設 call_model/<os>/<host>)")
+    parser.add_argument("--feedback", type=str, metavar="REQUEST_ID", help="回填某筆紀錄的標準答案 (搭配 --gold)")
+    parser.add_argument("--gold", type=str, default=None, help="標準答案 (搭配 --feedback)")
+    parser.add_argument("--gold-source", type=str, default="human", choices=["rule", "human", "claude", "outcome"])
 
     args = parser.parse_args()
+    set_log_context(task=args.task, prompt_version=args.prompt_version, client=args.client)
     model_kw = {"model": args.model} if args.model else {}
+
+    if args.feedback:
+        if args.gold is None:
+            print("錯誤：--feedback 需要搭配 --gold")
+            sys.exit(1)
+        print(json.dumps(submit_feedback(args.feedback, args.gold, args.gold_source), ensure_ascii=False))
+        return
+
+    import atexit
+
+    atexit.register(lambda: _LAST_REQUEST_ID and print(f"[X-LLM-Request-Id] {_LAST_REQUEST_ID}", file=sys.stderr))
 
     if args.status:
         st = get_status()
