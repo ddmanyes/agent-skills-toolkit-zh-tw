@@ -82,17 +82,18 @@ def make_request(endpoint: str, data: dict | None = None, timeout: float = 60.0)
     global _LAST_REQUEST_ID
     url = f"{DEFAULT_HOST}{endpoint}"
     key = get_api_key()
+    log_headers = {"X-LLM-Client": _LOG_CONTEXT["client"] or _default_client()}
+    if _LOG_CONTEXT["task"]:
+        log_headers["X-LLM-Task"] = _LOG_CONTEXT["task"]
+    if _LOG_CONTEXT["prompt_version"]:
+        log_headers["X-LLM-Prompt-Version"] = _LOG_CONTEXT["prompt_version"]
+    # Header values must be latin-1. Percent-encode only the free-form logging
+    # values; Authorization and Content-Type must be sent verbatim.
     headers = {
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json; charset=utf-8",
-        "X-LLM-Client": _LOG_CONTEXT["client"] or _default_client(),
+        **{k: urllib.parse.quote(v, safe=" /:._-=") for k, v in log_headers.items()},
     }
-    if _LOG_CONTEXT["task"]:
-        headers["X-LLM-Task"] = _LOG_CONTEXT["task"]
-    if _LOG_CONTEXT["prompt_version"]:
-        headers["X-LLM-Prompt-Version"] = _LOG_CONTEXT["prompt_version"]
-    # Header values must be latin-1; percent-encode anything else.
-    headers = {k: urllib.parse.quote(v, safe=" /:._-=") for k, v in headers.items()}
 
     if data is not None:
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")

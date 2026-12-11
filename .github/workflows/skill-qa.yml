@@ -63,6 +63,8 @@ jobs:
         run: python3 compatibility_skills/tests/validate_overlays.py
       - name: Run image-to-prompt regression tests
         run: python3 compatibility_skills/image-to-prompt/tests/test_generate_prompt.py
+      - name: Run local-dual-model header regression tests
+        run: python3 skills/local-dual-model/scripts/test_call_model.py
       - name: Find and validate changed Skills
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
