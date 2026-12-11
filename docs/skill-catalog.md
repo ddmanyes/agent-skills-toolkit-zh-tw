@@ -41,7 +41,7 @@ Active 是 repository 的分發分類，不代表每個客戶端已安裝或會�
 | `checkpoint-manager` | 使用者明確要求時，依 execution_trace.md 的 hash 恢復 Git 檢查點 |  |
 | `ralph-loop` | 以既有 prd.json 與 Ralph runner 逐輪完成故事 | 參考 [snarktank/ralph](https://github.com/snarktank/ralph) |
 | `planning-with-files` | 跨多輪任務以 Markdown 檔案持久保存計畫、發現與進度 | 參考 [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) |
-| `project-architect` | 初始化 Python／uv 專案，配置 Ruff、目錄與 Agent 導航文件 |  |
+| `project-architect` | 開新專案或補骨架：AGENTS.md 正本、歸檔護欄、SHA-256 執行血緣；Python 再配 uv／Ruff |  |
 
 ## 設計方法論（源自 mattpocock/skills）
 
