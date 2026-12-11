@@ -1,6 +1,6 @@
 ---
 name: skill-toolkit
-description: 維護跨客戶端技能工具包、封裝相容資源，或對技能做 eval、benchmark、盲測及描述觸發優化；一般 Codex 技能初建使用系統 skill-creator。
+description: 用於維護本工具包的跨客戶端 Skills（建立、封裝、quick_validate、相容設定），或對 Skill 做 eval、benchmark、盲測及描述觸發優化。只要新建一般 Skill、不需要本工具包規範時，改用客戶端內建的 skill-creator。
 ---
 # 技能工具包與評測
 

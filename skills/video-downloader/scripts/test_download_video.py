@@ -49,7 +49,8 @@ class DownloadTests(unittest.TestCase):
         self.assertIn("--no-simulate", cmd)
         self.assertIn("--cookies-from-browser", cmd)
         self.assertEqual(options["env"]["PYTHONUTF8"], "1")
-        self.assertEqual(self.calls[1][0][-1], str(self.output))
+        # macOS temporary paths may differ only by the /var -> /private/var alias.
+        self.assertEqual(Path(self.calls[1][0][-1]).resolve(), self.output.resolve())
         self.assertEqual(self.calls[1][1]["timeout"], 60)
 
     def test_custom_format_is_preserved(self):

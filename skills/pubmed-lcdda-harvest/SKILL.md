@@ -1,13 +1,13 @@
 ---
 name: pubmed-lcdda-harvest
-description: 用關鍵字搜尋 NCBI/PubMed 上的生醫文獻，列出候選清單讓使用者挑選，再透過 lcdda-harvest 抓全文並依 lcdda 歸檔規則存進研究資料庫。當使用者說「幫我查 PubMed/NCBI 上關於 X 的文獻」、「幫我找 X 相關論文存進資料庫/lcdda」、「用 lcdda-harvest 收錄 X 主題的文獻」、或任何「搜尋生醫文獻並歸檔」的請求時，主動使用這個 skill，即使使用者沒有明確講出「PubMed」或「lcdda-harvest」這些字眼，只要主題明顯是生醫/分子生物/基因體/空間轉錄體等領域，都應觸發。注意 PubMed 只收錄生醫文獻，若主題明顯是 AI/agent/CS 類（例如 LLM、reasoning model），這個 skill 不適用，應改用 alphaXiv 相關流程。
+description: 用關鍵字搜尋 NCBI/PubMed 的生醫文獻，列候選清單讓使用者挑選，再經 lcdda-harvest 抓全文並依 lcdda 歸檔規則存進研究資料庫。用於使用者要求找生醫、分子生物、基因體或空間轉錄體等主題的文獻並收錄、歸檔或存進 lcdda 時，即使沒提到 PubMed 或 lcdda-harvest；只討論主題、不要求找文獻或歸檔時不啟動。AI／agent／CS 主題不適用，改用 alphaXiv 流程。
 ---
 
 # PubMed → lcdda-harvest 文獻收錄
 
 ## 這個 skill 在做什麼
 
-使用者給一個研究主題或關鍵字，你負責：查 PubMed 找出候選文獻 → 列清單讓使用者挑要收錄哪幾篇（不要自己替使用者決定全收）→ 對選中的文章用 lcdda-harvest 抓全文並存進 lcdda 資料庫 → 視需要建立筆記把它們串起來。
+使用者給一個研究主題或關鍵字，你負責：查 PubMed 找出候選文獻 → 列清單讓使用者挑要收錄哪幾篇（不要自己替使用者決定全收）→ 對選中的文章用 lcdda-harvest 抓全文並存進 lcdda 資料庫 → 只有符合第 7 步的條件（使用者要開一條新的研究討論線）時，才建立 project note 把它們串起來。
 
 跟「每日文獻雷達」排程不同：那是自動、被動、不篩選地推播新論文；這個 skill 是使用者主動喊出來、針對特定主題做一次性收錄，而且會實際把全文存進資料庫，所以篩選這一步很重要——PubMed 關鍵字搜尋雜訊不小，直接全收會讓 lcdda 資料庫裡塞進大量使用者根本不在乎的文章，之後搜尋自己的筆記反而變難用。
 

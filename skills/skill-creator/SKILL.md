@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: 維護本工具包的跨客戶端 Skills、封裝腳本及相容設定；一般 Codex 技能建立可使用系統 skill-creator。
+description: 本工具包的舊名入口，用於使用者明確呼叫本工具包的 skill-creator，或 skill-toolkit 轉交時，用 init_skill、package_skill、quick_validate 建立或封裝跨客戶端 Skill。未指名時由 skill-toolkit 觸發；與 Codex、Claude 內建的同名 skill-creator 是不同技能。
 ---
 # 工具包 Skill 維護
 保留舊名稱供明確呼叫相容。選擇本工具包是因為需要其跨客戶端規範或既有腳本，不因普通任務提到數據、文件或程式碼而啟用。

@@ -67,7 +67,7 @@ Active 是 repository 的分發分類，不代表每個客戶端已安裝或會�
 | --- | --- | --- |
 | `skill-qa-gate` | 建立、修改或發布 Skill 時，檢查結構、安全邊界、指令歧義與語義保留 |  |
 | `skill-architect` | 從網頁或本機來源匯入、翻譯並部署 Agent Skill |  |
-| `skill-creator` | 維護本工具包的跨客戶端 Skills、封裝腳本與相容設定 |  |
+| `skill-creator` | 舊名入口：明確呼叫或由 skill-toolkit 轉交時，用本工具包腳本建立、封裝跨客戶端 Skills；與內建同名 skill-creator 不同 |  |
 | `mcp-builder` | 設計、建立或修改 MCP 伺服器的工具、資源、Schema 與傳輸層 | 官方改編（Anthropic） |
 
 ## 文件與資料處理
@@ -129,7 +129,7 @@ Skill 同步不會安裝 runtime 或註冊 MCP。請完成 [REA 跨機安裝](re
 ## 2026-11-12 新增
 
 - `harness-purge`：Claude/Codex 失敗診斷與受控技能比較。
-- `skill-toolkit`：工具包維護、已安裝版本解析與評測路由；一般 Codex 新建使用系統 skill-creator。
+- `skill-toolkit`：工具包維護的預設入口、已安裝版本解析與評測路由；只要新建一般 Skill 時用客戶端內建的 skill-creator。
 
 ## 自然清楚的寫作
 
