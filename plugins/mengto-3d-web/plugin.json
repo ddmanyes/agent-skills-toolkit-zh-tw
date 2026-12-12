@@ -1,0 +1,16 @@
+{
+  "name": "mengto-3d-web",
+  "displayName": "MengTo 3D Web Showcase",
+  "version": "1.0.0",
+  "description": "Cinematic Three.js architectural showcase bundle from MengTo/Skills: 4-act floorplan origami intro, zero-halo dry-brush ink calligraphy headings, and scroll-driven 3D camera & time-of-day scene tours.",
+  "author": {
+    "name": "MengTo (packaged locally)",
+    "url": "https://github.com/MengTo/Skills"
+  },
+  "repository": "https://github.com/MengTo/Skills",
+  "suggestedPrompts": [
+    "Build a 4-act 3D floorplan origami intro for my Three.js scene",
+    "Extract a zero-halo transparent dry-brush WebP heading and pair editorial fonts",
+    "Turn this Three.js room into a multi-chapter scroll tour with time-of-day mood transitions"
+  ]
+}
