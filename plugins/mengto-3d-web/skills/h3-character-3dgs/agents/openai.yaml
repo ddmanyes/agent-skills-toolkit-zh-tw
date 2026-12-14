@@ -1,0 +1,4 @@
+interface:
+  display_name: "H3 Character 3DGS"
+  short_description: "Single-photo full-sphere 3DGS character via ComfyUI H3-Splat + Spark.js Three.js integration"
+  default_prompt: "Use $h3-character-3dgs to turn a character portrait into a 360° high-res 3D Gaussian Splat (.ply) in ComfyUI and integrate it into a Three.js scene with Spark.js."

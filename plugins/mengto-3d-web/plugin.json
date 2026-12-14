@@ -1,8 +1,8 @@
 {
   "name": "mengto-3d-web",
   "displayName": "MengTo 3D Web Showcase",
-  "version": "1.0.0",
-  "description": "Cinematic Three.js architectural showcase bundle from MengTo/Skills: 4-act floorplan origami intro, zero-halo dry-brush ink calligraphy headings, and scroll-driven 3D camera & time-of-day scene tours.",
+  "version": "1.1.0",
+  "description": "Cinematic Three.js architectural & 3DGS character showcase bundle: 4-act floorplan origami intro, zero-halo dry-brush ink calligraphy headings, scroll-driven 3D camera & time-of-day tours, and ComfyUI H3-Image-to-Splat + Spark.js character integration.",
   "author": {
     "name": "MengTo (packaged locally)",
     "url": "https://github.com/MengTo/Skills"
