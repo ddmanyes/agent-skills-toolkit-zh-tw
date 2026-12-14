@@ -59,20 +59,26 @@ scale = 1.62 / height_raw  # target 1.62 m standing height
 
 ```js
 const { SplatMesh, SparkRenderer } = await import('@sparkjsdev/spark');
-const sparkRenderer = new SparkRenderer({ renderer });
+// Tighter blurAmount (0.12 vs default 0.30) keeps close-up eyes/hair crisp
+const sparkRenderer = new SparkRenderer({ renderer, blurAmount: 0.12, maxStdDev: Math.sqrt(5) });
 scene.add(sparkRenderer);
 
 const splatAnchor = new THREE.Group();
-splatAnchor.position.set(-0.38, 0.96, -0.15);
+splatAnchor.position.set(-0.38, 1.18, -0.15);
 scene.add(splatAnchor);
 
 const mesh = new SplatMesh({ url: 'assets/kyoto_kimono.ply' });
 splatAnchor.add(mesh);
 await mesh.initialized;
 
-mesh.scale.setScalar(2.48);
+mesh.scale.setScalar(2.93);
 mesh.rotation.set(Math.PI, THREE.MathUtils.degToRad(-16), 0); // Flip Y for OpenCV PLY
 ```
+
+### Close-Up Sharpness & `EffectComposer` Guardrails
+- **Do NOT pass an MSAA `WebGLRenderTarget({ samples: 4 })` into `EffectComposer`** when using `SparkRenderer` — multisampled composer targets can conflict with Spark.js rendering on Windows/ANGLE; use standard `new EffectComposer(renderer)` with `renderer.setPixelRatio(Math.min(devicePixelRatio, 2.0))`.
+- **Raise `UnrealBloomPass` threshold to `>= 0.96–0.98`** so bright skin highlights on the character's face never trigger soft bloom haloing.
+- **Place any CAS sharpening `ShaderPass` strictly AFTER `OutputPass`** (in clamped `[0, 1]` sRGB LDR space — running CAS before `OutputPass` on HDR values `> 1.0` causes `1.0 - max` to go negative and corrupt bright pixels).
 
 ### Diurnal Mood Lighting Fusion (`recolor`)
 Because 3DGS colors are baked from studio lighting, sync `mesh.recolor` inside `applyMoodBlend(moodA, moodB, u)`:
