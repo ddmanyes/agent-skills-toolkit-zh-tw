@@ -1,0 +1,6 @@
+interface:
+  display_name: "Gemini Decisions"
+  short_description: "調用 Google Gemini Decisions API (gemini-decision-2) 進行公開多模態與高併發機率決策"
+  default_prompt: "Use $gemini-decisions to run calibrated yes/no, choice, or rubric scoring on public or synthetic inputs."
+policy:
+  allow_implicit_invocation: true
